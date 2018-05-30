@@ -13,7 +13,10 @@
 ## Step 2. データ準備
 
 * OSS管理画面に入ります https://oss.console.aliyun.com/
-* Image Search のインスタンスと同じリージョンに OSS Bucket を作成します。
+* Image Search のインスタンスと同じリージョンに OSS Bucket を `公開読み取り` で作成
+* 基本設定の静的ページの編集を押し、 `デフォルトのホームページ` に `index.html` を設定
+* 以下の作業は管理画面からも可能ですが、OSS Browser の利用をお勧めします。
+  - https://github.com/aliyun/oss-browser
 * 適宜フォルダを作成し、検索対象の画像をアップロードします。
 * 以下、Bucket名: `image-search-demo2` フォルダ名: `image_search_pictures` とします。
 * `increment.meta` というJSON形式のメタデータファイルを作成し、同じフォルダにアップロードします。
@@ -24,6 +27,7 @@
   - pic_list: インポートする画像のファイル名のリスト
 * その具体例は下記を参照してください。
   - https://github.com/kenalib/image-search-java/tree/master/src/main/resources/image_search_pictures
+  - 1: Dresses, 3: Bags, 4: Shoes 各５枚の例です。
 * カテゴリーID 一覧
 
 | Category ID | Description |
@@ -93,28 +97,73 @@
   - Path: `/image_search_pictures`
 * `Import` をクリック、上の具体例では15ファイルと少ないので、1分以内に完了します。
 
-## Step 5. アプリデプロイ
+## Step 5. デモアプリの実行
 
-### 1. localhost でサーバー起動
+* Ubuntu 16.04 64bit の仮想マシンでの例として、以下のコマンドを実行します。
 
-* Mac での例として、以下のコマンドを実行します。
+### 1. 必要なコマンドのインストール
+
+* git, mvn, npm, go, ossutil をインストール
+
+```
+apt-get update
+apt install -y git
+apt install -y default-jdk
+apt install -y maven
+curl -sL https://deb.nodesource.com/setup_8.x | sudo -E bash -
+apt-get install -y nodejs
+npm install -g npm
+apt install golang-go
+export GOPATH=~/go
+export PATH=$PATH:~/go/bin
+go get github.com/aliyun/ossutil
+```
+
+### 2. Java Web API の起動
 
 ```
 export REGION_ID=ap-southeast-1
 export ACCESS_KEY_ID=XXXXXXXXXXXXXXXX
 export ACCESS_KEY_SECRET=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 export INSTANCE_NAME=your_instance_name
+export CORS_URL=http://image-search-demo2.oss-ap-southeast-1.aliyuncs.com
+
 git clone https://github.com/kenalib/image-search-java.git
 cd image-search-java
 mvn package
-mvn tomcat7:run
+mvn tomcat7:run -Dmaven.tomcat.port=80
 ```
 
-### 2. 動作確認
+* `INFO: Starting ProtocolHandler ["http-bio-80"]` と表示されたら起動成功です。
+* ブラウザから `http://IP_ADDRESS/image-search-webapp/check.html` を開きます。
+* フォームから任意の画像ファイルをアップロードすると、JSON が返されることを確認します。
 
-* ブラウザから `http://localhost:8080/image-search-webapp/check.html` を開きます。
-* フォームから任意の画像ファイルをアップロードすると、JSON が返されます。
+### 2. クライアントの OSS への設置
 
+* JavaScript (React) の UI コードを OSS へコピーします
+
+```
+git clone https://github.com/kenalib/image-search-react.git
+cd image-search-react
+```
+
+* `src/Constants.js` の `api_url` のIPアドレスを修正します。
+  - (例) `sed -i 's/47.74.213.82/IP_ADDRESS/g' src/Constants.js`
+
+```
+npm install
+npm run build
+ossutil config
+Please enter language: (何も入力せずに改行)
+Please enter endpoint: oss-ap-northeast-1.aliyuncs.com
+Please enter accessKeyID: XXXXXXXXXXXXXXXX
+Please enter accessKeySecret: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+Please enter stsToken: (何も入力せずに改行)
+ossutil ls oss://image-search-demo2
+ossutil cp build oss://image-search-demo2 -r
+```
+
+* http://image-search-demo2.oss-ap-southeast-1.aliyuncs.com/ で見れるようになります。
 
 ## 参照
 
