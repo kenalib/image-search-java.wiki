@@ -14,11 +14,13 @@
 
 * OSS管理画面に入ります https://oss.console.aliyun.com/
 * Image Search のインスタンスと同じリージョンに OSS Bucket を `公開読み取り` で作成
-* 基本設定の静的ページの編集を押し、 `デフォルトのホームページ` に `index.html` を設定
+* 基本設定の静的ページの `編集` を押し、 `デフォルトのホームページ` に `index.html` を設定
 * 以下の作業は管理画面からも可能ですが、OSS Browser の利用をお勧めします。
   - https://github.com/aliyun/oss-browser
 * 適宜フォルダを作成し、検索対象の画像をアップロードします。
 * 以下、Bucket名: `image-search-demo2` フォルダ名: `image_search_pictures` とします。
+* この時点で、ブラウザから以下のアドレス(例)で画像が表示される点を確認。
+  - http://image-search-demo2.oss-ap-southeast-1.aliyuncs.com/image_search_pictures/shoes01.jpg
 * `increment.meta` というJSON形式のメタデータファイルを作成し、同じフォルダにアップロードします。
   - operator: 追加時は `ADD` または、削除時は `DELETE`
   - item_id: 商品IDなど一意の値
