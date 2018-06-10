@@ -1,4 +1,13 @@
 Welcome to the image-search-java wiki!
 
+## Hands-on training course material
+
 * [[Image Search Hands on|image-search-hands-on]]
-* [[Document by javadoc|https://kenalib.github.io/image-search-java/]]
+
+## Test Coverage Report
+
+* https://kenalib.github.io/image-search-java/coverage_report/
+
+## Java doc
+
+* https://kenalib.github.io/image-search-java/
